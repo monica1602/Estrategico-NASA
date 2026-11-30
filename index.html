@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jukebox da Terra — ouvir os dados climáticos da NASA</title>
+  <meta name="description" content="Sonificação científica e acessível de dados ambientais reais da NASA e de quadros de visualização do NASA SVS / Earth Information Center.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E%E2%99%AB%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+
+<header class="topo">
+  <div class="marca">
+    <span class="logo" aria-hidden="true">♫</span>
+    <div>
+      <h1>Jukebox da Terra</h1>
+      <p class="sub">Ouça a temperatura, o CO₂ e o gelo do planeta — com dados reais da NASA</p>
+    </div>
+  </div>
+
+  <section class="painel-acess" aria-labelledby="t-acess">
+    <h2 id="t-acess" class="vh">Controles de som e acessibilidade</h2>
+    <label>Volume <input id="volume" type="range" min="0" max="100" value="60" aria-describedby="d-vol"></label>
+    <span id="d-vol" class="vh">Volume geral de todos os sons</span>
+    <label>Tempo por ano
+      <select id="velocidade">
+        <option value="1200">1,2 s (lento)</option>
+        <option value="700" selected>0,7 s</option>
+        <option value="400">0,4 s</option>
+        <option value="200">0,2 s (rápido)</option>
+      </select>
+    </label>
+    <label>Escala
+      <select id="escala">
+        <option value="cromatica" selected>Cromática (mais precisa)</option>
+        <option value="maior">Maior</option>
+        <option value="pentatonica">Pentatônica (mais musical)</option>
+        <option value="continua">Contínua (sem notas)</option>
+      </select>
+    </label>
+    <label>Conforto auditivo
+      <select id="conforto">
+        <option value="normal" selected>Normal</option>
+        <option value="suave">Suave (sem agudos fortes)</option>
+      </select>
+    </label>
+    <label class="chk"><input id="voz" type="checkbox" checked> Voz (leitura dos valores)</label>
+    <label class="chk"><input id="contraste" type="checkbox"> Alto contraste</label>
+    <button id="parar" class="btn perigo" type="button" aria-keyshortcuts="Escape">■ Parar tudo <kbd>Esc</kbd></button>
+  </section>
+</header>
+
+<nav class="abas" aria-label="Seções">
+  <div role="tablist" aria-label="Seções da Jukebox">
+    <button role="tab" id="aba-inicio" aria-controls="inicio" aria-selected="true">Início</button>
+    <button role="tab" id="aba-sonificador" aria-controls="sonificador" aria-selected="false" tabindex="-1">Sonificador EIC</button>
+    <button role="tab" id="aba-sinfonia" aria-controls="sinfonia" aria-selected="false" tabindex="-1">Sinfonia da Terra</button>
+    <button role="tab" id="aba-explorar" aria-controls="explorar" aria-selected="false" tabindex="-1">Terra pelo Som</button>
+    <button role="tab" id="aba-aprender" aria-controls="aprender" aria-selected="false" tabindex="-1">Aprender</button>
+    <button role="tab" id="aba-metodo" aria-controls="metodo" aria-selected="false" tabindex="-1">Método e validação</button>
+    <button role="tab" id="aba-projeto" aria-controls="projeto" aria-selected="false" tabindex="-1">Projeto</button>
+  </div>
+</nav>
+
+<div id="anuncio" class="vh" aria-live="polite" aria-atomic="true"></div>
+<div id="alerta" class="vh" aria-live="assertive" aria-atomic="true"></div>
+
+<main id="conteudo" tabindex="-1">
+
+<!-- ================= INÍCIO ================= -->
+<section id="inicio" role="tabpanel" aria-labelledby="aba-inicio" class="painel">
+  <div class="heroi">
+    <div>
+      <h2>A música não é trilha sonora: ela <em>é</em> o dado.</h2>
+      <p>A Jukebox da Terra transforma visualizações e séries ambientais da NASA em som que pode ser
+        explorado, interpretado e comparado — inclusive por pessoas cegas ou com baixa visão.
+        Cada nota corresponde a um valor real, e a regra de conversão está sempre visível.</p>
+      <p class="aviso">Nada toca sozinho: o som só começa quando você aperta um botão. <kbd>Esc</kbd> para tudo a qualquer momento.</p>
+      <div class="acoes">
+        <button class="btn" data-ir="sonificador" type="button">▶ Ouvir o mapa da NASA</button>
+        <button class="btn sec" data-ir="explorar" type="button">♿ Explorar sem enxergar</button>
+        <button class="btn sec" id="demo-rapida" type="button">♫ Demonstração de 20 segundos</button>
+      </div>
+    </div>
+    <img src="quadros/2025.jpg" alt="Mapa da NASA de anomalia de temperatura em 2025: quase todo o planeta em tons de laranja e vermelho, mais intensos no Ártico, indicando aquecimento em relação a 1951–1980." width="960" height="540">
+  </div>
+
+  <div class="cartoes">
+    <article class="cartao">
+      <h3>1. Sonificador EIC <small>(EIC Live Sonifier)</small></h3>
+      <p>Lê, pixel a pixel, os quadros da visualização <a href="https://svs.gsfc.nasa.gov/5603" target="_blank" rel="noopener">“Global Temperature Anomalies 1880–2025”</a> do NASA SVS
+        (estúdio das visualizações do Earth Information Center) e gera áudio sincronizado com cada ano.</p>
+    </article>
+    <article class="cartao">
+      <h3>2. Sinfonia da Terra <small>(Earth Symphony)</small></h3>
+      <p>Três séries reais viram três instrumentos: temperatura (melodia), CO₂ (zumbido grave) e gelo do Ártico (dedilhado).
+        Recordes de calor tocam um sino.</p>
+    </article>
+    <article class="cartao">
+      <h3>3. Terra pelo Som <small>(Earth Through Sound)</small></h3>
+      <p>Explorador 100% por teclado e leitor de tela: percorra os anos com as setas, ouça o valor falado,
+        a tendência e compare dois períodos.</p>
+    </article>
+  </div>
+
+  <h3>Como ler o som</h3>
+  <table class="tabela">
+    <caption class="vh">Regras principais de sonificação</caption>
+    <thead><tr><th scope="col">Você ouve</th><th scope="col">Significa</th></tr></thead>
+    <tbody>
+      <tr><td>Nota mais aguda</td><td>Ano mais quente (maior anomalia de temperatura)</td></tr>
+      <tr><td>Som mais brilhante</td><td>Maior parte do planeta ≥ 0,5 °C acima do normal</td></tr>
+      <tr><td>Chiado de fundo</td><td>Regiões sem medição no mapa (incerteza dos dados antigos)</td></tr>
+      <tr><td>Zumbido grave crescendo</td><td>Mais CO₂ na atmosfera</td></tr>
+      <tr><td>Dedilhado ficando grave</td><td>Menos gelo marinho no Ártico em setembro</td></tr>
+      <tr><td>Sino</td><td>Novo recorde de calor desde 1880</td></tr>
+      <tr><td>Tom de referência (opcional)</td><td>Temperatura “normal” (média de 1951–1980)</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ================= SONIFICADOR EIC ================= -->
+<section id="sonificador" role="tabpanel" aria-labelledby="aba-sonificador" class="painel" hidden>
+  <h2>Sonificador EIC: ouvindo o mapa da NASA, quadro a quadro</h2>
+  <p>Cada quadro abaixo foi extraído do vídeo oficial do NASA SVS. O navegador lê as cores de cada pixel,
+    converte em °C usando a própria legenda do mapa e calcula médias ponderadas pela área real da Terra.
+    O som é gerado a partir desses números, no mesmo instante em que o quadro aparece.</p>
+
+  <div class="controles" role="group" aria-label="Reprodução do sonificador">
+    <button id="s-tocar" class="btn" type="button" aria-keyshortcuts="Space">▶ Tocar</button>
+    <button id="s-reiniciar" class="btn sec" type="button">⟲ Reiniciar</button>
+    <label class="ano-slider">Ano <input id="s-ano" type="range" min="1880" max="2025" value="1880" step="1"><output id="s-ano-txt" for="s-ano">1880</output></label>
+  </div>
+
+  <fieldset class="camadas">
+    <legend>Camadas sonoras</legend>
+    <label class="chk"><input type="checkbox" id="s-c-global" checked> Melodia: média global</label>
+    <label class="chk"><input type="checkbox" id="s-c-faixas"> Três vozes: Sul (esquerda), Trópicos (centro), Norte (direita)</label>
+    <label class="chk"><input type="checkbox" id="s-c-ruido" checked> Chiado: áreas sem dados</label>
+    <label class="chk"><input type="checkbox" id="s-c-ref"> Tom de referência (0 °C)</label>
+    <label class="chk"><input type="checkbox" id="s-c-sino" checked> Sino nos recordes</label>
+    <label>Anunciar valores
+      <select id="s-anunciar"><option value="nenhum">Nunca</option><option value="decada" selected>A cada década</option><option value="ano">Todo ano</option></select>
+    </label>
+  </fieldset>
+
+  <div class="sonif-grade">
+    <figure class="mapa">
+      <canvas id="s-mapa" width="960" height="540" tabindex="0" role="application"
+        aria-roledescription="mapa sonoro"
+        aria-label="Mapa explorável de anomalia de temperatura. Use as setas para mover o cursor pelo planeta e ouvir a temperatura local; Enter lê o valor; Espaço toca ou pausa."></canvas>
+      <figcaption id="s-legenda">Fonte: NASA Scientific Visualization Studio, visualização 5603 (GISTEMP v4).
+        Clique ou use as setas sobre o mapa para ouvir um ponto.</figcaption>
+    </figure>
+    <div class="leitura" aria-label="Valores do quadro atual">
+      <p class="ano-grande" id="s-ano-grande" aria-hidden="true">1880</p>
+      <dl>
+        <dt>Média global lida no mapa</dt><dd id="s-v-global">—</dd>
+        <dt>GISTEMP oficial (tabela)</dt><dd id="s-v-oficial">—</dd>
+        <dt>Norte (30°N–90°N)</dt><dd id="s-v-norte">—</dd>
+        <dt>Trópicos (30°S–30°N)</dt><dd id="s-v-tropicos">—</dd>
+        <dt>Sul (90°S–30°S)</dt><dd id="s-v-sul">—</dd>
+        <dt>Área ≥ +0,5 °C</dt><dd id="s-v-quente">—</dd>
+        <dt>Área sem dados</dt><dd id="s-v-sem">—</dd>
+        <dt>Nota tocada</dt><dd id="s-v-nota">—</dd>
+        <dt>Ponto sob o cursor</dt><dd id="s-v-ponto">—</dd>
+        <dt>Análise</dt><dd id="s-v-modo">—</dd>
+      </dl>
+    </div>
+  </div>
+  <canvas id="s-grafico" class="grafico" height="170" aria-hidden="true"></canvas>
+  <p id="s-descricao" class="descricao"></p>
+</section>
+
+<!-- ================= SINFONIA ================= -->
+<section id="sinfonia" role="tabpanel" aria-labelledby="aba-sinfonia" class="painel" hidden>
+  <h2>Sinfonia da Terra: três variáveis, três instrumentos</h2>
+  <p>Escolha o período e as camadas. As camadas sem dados em um ano ficam em silêncio (o CO₂ de Mauna Loa começa em 1959 e o gelo por satélite em 1979).</p>
+  <div class="controles" role="group" aria-label="Período e reprodução">
+    <label>De <input id="y-ini" type="number" min="1880" max="2025" value="1959" inputmode="numeric"></label>
+    <label>até <input id="y-fim" type="number" min="1880" max="2025" value="2025" inputmode="numeric"></label>
+    <button id="y-tocar" class="btn" type="button">▶ Tocar</button>
+    <button id="y-reiniciar" class="btn sec" type="button">⟲ Reiniciar</button>
+  </div>
+  <fieldset class="camadas">
+    <legend>Camadas e instrumentos</legend>
+    <div class="camada"><label class="chk"><input type="checkbox" id="y-c-temp" checked> <span class="pt temp" aria-hidden="true"></span>Temperatura → altura da melodia</label>
+      <label>Instrumento <select id="y-i-temp"><option value="triangle" selected>Flauta (triângulo)</option><option value="sine">Senoide</option><option value="square">Clarinete (quadrada)</option><option value="sino">Sino FM</option></select></label></div>
+    <div class="camada"><label class="chk"><input type="checkbox" id="y-c-co2" checked> <span class="pt co2" aria-hidden="true"></span>CO₂ → volume e brilho do zumbido grave</label>
+      <label>Instrumento <select id="y-i-co2"><option value="sawtooth" selected>Órgão (dente de serra)</option><option value="square">Quadrada</option><option value="triangle">Suave</option></select></label></div>
+    <div class="camada"><label class="chk"><input type="checkbox" id="y-c-gelo" checked> <span class="pt gelo" aria-hidden="true"></span>Gelo do Ártico → altura do dedilhado</label>
+      <label>Instrumento <select id="y-i-gelo"><option value="pluck" selected>Harpa (dedilhado)</option><option value="sine">Senoide</option><option value="sino">Sino FM</option></select></label></div>
+    <label class="chk"><input type="checkbox" id="y-c-rec" checked> <span class="pt rec" aria-hidden="true"></span>Sino a cada recorde de calor</label>
+  </fieldset>
+  <canvas id="y-grafico" class="grafico alto" height="260" aria-hidden="true"></canvas>
+  <div class="leitura-linha" aria-live="off">
+    <p><strong id="y-ano">—</strong> <span id="y-valores">Aperte Tocar para começar.</span></p>
+  </div>
+  <h3>O que mudou na música?</h3>
+  <ul id="y-mudancas" class="lista"></ul>
+  <details>
+    <summary>Tabela com todos os valores do período</summary>
+    <div class="rolagem"><table class="tabela" id="y-tabela"></table></div>
+  </details>
+</section>
+
+<!-- ================= EXPLORAR ================= -->
+<section id="explorar" role="tabpanel" aria-labelledby="aba-explorar" class="painel" hidden>
+  <h2>Terra pelo Som: explorar sem depender da visão</h2>
+  <div class="instrucoes" id="e-instrucoes">
+    <p>Selecione uma série e coloque o foco no <strong>explorador</strong> (tecla <kbd>Tab</kbd>). Depois:</p>
+    <ul>
+      <li><kbd>←</kbd> <kbd>→</kbd> ano anterior / seguinte (toca a nota e anuncia o valor)</li>
+      <li><kbd>PageUp</kbd> <kbd>PageDown</kbd> pula 10 anos · <kbd>Home</kbd> <kbd>End</kbd> primeiro / último ano</li>
+      <li><kbd>Espaço</kbd> toca a série inteira · <kbd>Enter</kbd> detalhes do ano · <kbd>T</kbd> tendência</li>
+      <li><kbd>M</kbd> máximo e mínimo · <kbd>R</kbd> tom de referência · <kbd>Esc</kbd> parar</li>
+    </ul>
+  </div>
+  <div class="controles">
+    <label>Série
+      <select id="e-serie">
+        <option value="temperatura" selected>Temperatura global (NASA GISTEMP)</option>
+        <option value="co2">CO₂ atmosférico (NOAA Mauna Loa)</option>
+        <option value="gelo">Gelo do Ártico em setembro (NSIDC)</option>
+        <option value="quadro">Média lida nos quadros do mapa NASA SVS</option>
+      </select>
+    </label>
+  </div>
+  <div id="e-explorador" class="explorador" tabindex="0" role="slider" aria-label="Explorador da série" aria-valuemin="1880" aria-valuemax="2025" aria-valuenow="1880" aria-describedby="e-instrucoes">
+    <canvas id="e-grafico" class="grafico" height="220" aria-hidden="true"></canvas>
+  </div>
+  <p id="e-atual" class="descricao" aria-hidden="true"></p>
+  <div class="controles">
+    <button class="btn" id="e-tocar" type="button">▶ Ouvir a série inteira</button>
+    <button class="btn sec" id="e-tendencia" type="button">Tendência</button>
+    <button class="btn sec" id="e-extremos" type="button">Máximo e mínimo</button>
+    <button class="btn sec" id="e-ref" type="button">Tom de referência</button>
+  </div>
+  <p id="e-resumo" class="descricao"></p>
+
+  <h3>Comparar dois períodos</h3>
+  <div class="controles" role="group" aria-label="Comparação de períodos">
+    <fieldset class="periodo"><legend>Período A</legend>
+      <label>De <input id="c-a1" type="number" value="1951" inputmode="numeric"></label>
+      <label>até <input id="c-a2" type="number" value="1980" inputmode="numeric"></label></fieldset>
+    <fieldset class="periodo"><legend>Período B</legend>
+      <label>De <input id="c-b1" type="number" value="1996" inputmode="numeric"></label>
+      <label>até <input id="c-b2" type="number" value="2025" inputmode="numeric"></label></fieldset>
+    <button class="btn" id="c-ouvir" type="button">▶ Comparar ouvindo (A, depois B)</button>
+  </div>
+  <p id="c-resultado" class="descricao" aria-live="polite"></p>
+</section>
+
+<!-- ================= APRENDER ================= -->
+<section id="aprender" role="tabpanel" aria-labelledby="aba-aprender" class="painel" hidden>
+  <h2>Aprender: como a Terra vira som</h2>
+  <div class="cartoes">
+    <details class="cartao"><summary>O que são dados ambientais?</summary>
+      <p>São medições do estado do planeta — temperatura do ar e do mar, gases na atmosfera, gelo, chuva — repetidas ao longo do tempo.
+        Uma <strong>série temporal</strong> é a lista desses valores ano após ano.</p></details>
+    <details class="cartao"><summary>Como satélites observam a Terra?</summary>
+      <p>Sensores a bordo de satélites medem a radiação emitida ou refletida pela superfície. O gelo marinho, por exemplo, é medido
+        por radiômetros de micro-ondas desde 1979. A temperatura do GISTEMP combina estações meteorológicas, navios e boias.</p></details>
+    <details class="cartao"><summary>O que é sonificação?</summary>
+      <p>É representar dados com som, seguindo regras fixas e explícitas. Diferente de uma trilha sonora, cada mudança no som
+        corresponde a uma mudança no dado — e pode ser conferida no valor numérico.</p></details>
+    <details class="cartao"><summary>O que é uma anomalia?</summary>
+      <p>É a diferença entre o valor de um ano e uma média de referência (aqui, 1951–1980). Anomalia +1,0 °C significa
+        1 grau acima do “normal” daquele período.</p></details>
+    <details class="cartao"><summary>Tendência × variação natural</summary>
+      <p>Os valores sobem e descem de um ano para outro (El Niño, vulcões). A <strong>tendência</strong> é a direção média de longo prazo,
+        calculada aqui por regressão linear (mínimos quadrados).</p></details>
+    <details class="cartao"><summary>Como interpretar os padrões sonoros?</summary>
+      <p>Melodia subindo = aquecimento. Saltos bruscos = anos excepcionais. Chiado diminuindo = mais regiões com medição.
+        Compare sempre com o tom de referência.</p></details>
+  </div>
+
+  <h3>Desafio de escuta</h3>
+  <p>Ouça um trecho real e responda. O gabarito é calculado pela tendência linear do trecho.</p>
+  <div class="quiz" role="group" aria-labelledby="q-pergunta">
+    <p id="q-pergunta" class="pergunta">Aperte “Nova pergunta”.</p>
+    <div class="controles">
+      <button class="btn" id="q-nova" type="button">Nova pergunta</button>
+      <button class="btn sec" id="q-ouvir" type="button" disabled>▶ Ouvir trecho</button>
+    </div>
+    <fieldset id="q-opcoes" class="opcoes" disabled><legend class="vh">Respostas</legend></fieldset>
+    <p id="q-feedback" aria-live="polite"></p>
+    <p id="q-placar">Acertos: 0 de 0</p>
+  </div>
+
+  <h3>Experimente outra regra de sonificação</h3>
+  <p>Mesmo trecho (temperatura 1970–2025), regras diferentes. Repare que a <strong>ordem</strong> das notas nunca muda — só a forma de ouvir.</p>
+  <div class="controles">
+    <label>Faixa de notas <select id="x-faixa"><option value="estreita">Estreita (1 oitava)</option><option value="padrao" selected>Padrão (3 oitavas)</option><option value="larga">Larga (4 oitavas)</option></select></label>
+    <label>Sentido <select id="x-sentido"><option value="normal" selected>Mais quente = mais agudo</option><option value="invertido">Invertido: mais quente = mais grave</option></select></label>
+    <label>Escala <select id="x-escala"><option value="cromatica">Cromática</option><option value="pentatonica">Pentatônica</option><option value="continua">Contínua</option></select></label>
+    <button class="btn" id="x-ouvir" type="button">▶ Ouvir</button>
+  </div>
+</section>
+
+<!-- ================= MÉTODO ================= -->
+<section id="metodo" role="tabpanel" aria-labelledby="aba-metodo" class="painel" hidden>
+  <h2>Método e validação científica</h2>
+  <h3>Fontes de dados (verificadas)</h3>
+  <ul id="m-fontes" class="lista"></ul>
+
+  <h3>Regras de mapeamento dado → som</h3>
+  <table class="tabela">
+    <thead><tr><th scope="col">Dado</th><th scope="col">Parâmetro sonoro</th><th scope="col">Regra</th></tr></thead>
+    <tbody id="m-regras"></tbody>
+  </table>
+  <pre class="codigo"><code>nota_midi = nota_min + (valor − v_min) / (v_max − v_min) × (nota_max − nota_min)   (limitado a [0, 1])
+nota_midi = arredondar_para_a_escala(nota_midi)                                      (cromática, maior, pentatônica ou contínua)
+frequência_Hz = 440 × 2^((nota_midi − 69) / 12)</code></pre>
+
+  <h3>Leitura dos quadros da visualização</h3>
+  <ol class="lista">
+    <li>O vídeo HD sem suavização da visualização SVS 5603 tem 1800 quadros; o ano <em>A</em> está no quadro 12 × (<em>A</em> − 1880). O ano é conferido pela barra de progresso desenhada no próprio quadro.</li>
+    <li>A paleta é lida da <strong>legenda do próprio mapa</strong>: 135 cores entre −4 °C e +4 °C.</li>
+    <li>Cada pixel recebe o valor da cor mais próxima (distância RGB ≤ 45). Cinza neutro = “sem dados”; preto/branco de contornos e textos é ignorado.</li>
+    <li>Cada linha do mapa (projeção Robinson) é convertida em latitude; o peso de área é cos(lat) × Δlat, dividido pelos pixels da linha.</li>
+    <li>O navegador repete esse cálculo ao vivo (<code>analisarPixels</code>) e o compara com o pré-cálculo do pipeline Python.</li>
+  </ol>
+
+  <h3>Validação: média lida no mapa × tabela oficial GISTEMP</h3>
+  <canvas id="m-dispersao" class="grafico quadrado" height="320" aria-hidden="true"></canvas>
+  <p id="m-validacao" class="descricao"></p>
+
+  <h3>O que está verificado e o que ainda é hipótese</h3>
+  <table class="tabela">
+    <thead><tr><th scope="col">Afirmação</th><th scope="col">Status</th></tr></thead>
+    <tbody>
+      <tr><td>Séries de temperatura, CO₂ e gelo são os arquivos oficiais, baixados pelo pipeline</td><td><span class="selo ok">Verificado</span></td></tr>
+      <tr><td>A ordem dos valores é preservada nas notas (mapeamento monotônico)</td><td><span class="selo ok">Verificado (testes)</span></td></tr>
+      <tr><td>A média lida no mapa acompanha a tabela GISTEMP</td><td><span class="selo ok">Verificado (correlação acima)</span></td></tr>
+      <tr><td>A média do mapa é numericamente igual à oficial</td><td><span class="selo nao">Não: o mapa exagera o aquecimento (ver inclinação)</span></td></tr>
+      <tr><td>A sonificação melhora a compreensão de pessoas cegas</td><td><span class="selo hip">Hipótese — exige teste com usuários</span></td></tr>
+      <tr><td>Funciona com NVDA, JAWS, VoiceOver e TalkBack</td><td><span class="selo hip">A validar (ARIA segue WCAG 2.2)</span></td></tr>
+    </tbody>
+  </table>
+
+  <h3>Acessibilidade (WCAG 2.2)</h3>
+  <ul class="lista colunas">
+    <li><span class="selo ok">Feito</span> Navegação completa por teclado (abas com setas, explorador, mapa)</li>
+    <li><span class="selo ok">Feito</span> Rótulos, papéis ARIA e regiões de anúncio</li>
+    <li><span class="selo ok">Feito</span> Foco visível e alto contraste</li>
+    <li><span class="selo ok">Feito</span> Descrições textuais e tabelas dos dados</li>
+    <li><span class="selo ok">Feito</span> Volume, velocidade, conforto auditivo e parar (Esc)</li>
+    <li><span class="selo ok">Feito</span> Sem reprodução automática</li>
+    <li><span class="selo ok">Feito</span> Voz sintetizada (pt-BR) com os valores</li>
+    <li><span class="selo ok">Feito</span> Áudio estéreo por faixa de latitude; vibração em recordes (celulares)</li>
+    <li><span class="selo hip">Planejado</span> Comandos de voz</li>
+    <li><span class="selo hip">Planejado</span> Auditoria com leitores de tela reais e usuários cegos</li>
+  </ul>
+
+  <h3>Limitações</h3>
+  <ul class="lista">
+    <li>O mapa de cores é uma representação: a compressão do vídeo e a legenda limitada a ±4 °C introduzem erro; por isso exibimos sempre o valor oficial ao lado.</li>
+    <li>A conversão de cor usa a paleta discreta da legenda (resolução ≈ 0,06 °C).</li>
+    <li>CO₂ é de uma única estação (Mauna Loa), representativa da média global, mas não idêntica.</li>
+    <li>Músicas agradáveis podem esconder detalhes: a escala “cromática” ou “contínua” é a mais fiel.</li>
+  </ul>
+</section>
+
+<!-- ================= PROJETO ================= -->
+<section id="projeto" role="tabpanel" aria-labelledby="aba-projeto" class="painel" hidden>
+  <h2>Projeto para o NASA Space Apps Challenge 2026 — “The Earth Information Jukebox”</h2>
+  <p>Solução híbrida de <strong>Earth Symphony</strong> (equilíbrio técnico), <strong>Earth Through Sound</strong> (acessibilidade)
+    e <strong>EIC Live Sonifier</strong> (quadros visuais da NASA). Começa com uma variável (temperatura) e uma visualização
+    correspondente, e depois acrescenta CO₂, gelo, comparações históricas e instrumentos.</p>
+
+  <h3>Pitch</h3>
+  <div class="cartoes">
+    <article class="cartao"><h4>30 segundos</h4><p>Os mapas climáticos da NASA são lindos — e invisíveis para milhões de pessoas cegas. A Jukebox da Terra lê os pixels desses mapas e as séries oficiais e transforma cada valor em uma nota. Quanto mais quente o ano, mais aguda a nota. Você ouve 146 anos de aquecimento em um minuto, e pode conferir cada número.</p></article>
+    <article class="cartao"><h4>1 minuto</h4><p>Acrescente: a regra de conversão é pública, o mapa é analisado ao vivo no navegador usando a própria legenda da NASA, e a média lida no mapa tem correlação alta com a tabela oficial GISTEMP. CO₂ e gelo do Ártico entram como instrumentos. Tudo funciona por teclado e leitor de tela, com voz em português.</p></article>
+    <article class="cartao"><h4>3 minutos</h4><p>Problema (visualizações só visuais) → demonstração do Sonificador EIC com o chiado dos dados antigos sumindo → Sinfonia 1959–2025 → explorador com olhos fechados (setas, tendência, comparação 1951–1980 × 1996–2025) → validação e limitações → próximos passos: teste com usuários cegos e novas visualizações do EIC.</p></article>
+  </div>
+
+  <h3>Roteiro de demonstração</h3>
+  <ol class="lista">
+    <li>O problema de acessibilidade: mostrar o mapa e desligar a tela.</li>
+    <li>A proposta: som que carrega informação, não trilha sonora.</li>
+    <li>A origem dos dados: NASA SVS 5603, GISTEMP v4, NOAA, NSIDC (aba Método).</li>
+    <li>A interface: Sonificador EIC tocando 1880–2025.</li>
+    <li>A sonificação: notas, brilho, chiado, sino (tabela “Como ler o som”).</li>
+    <li>Uma comparação: 1951–1980 × 1996–2025 no Terra pelo Som.</li>
+    <li>Acessibilidade: tudo pelo teclado, voz, Esc.</li>
+    <li>Resultados e limitações: gráfico de validação.</li>
+  </ol>
+
+  <h3>Plano de 48 horas</h3>
+  <table class="tabela">
+    <thead><tr><th scope="col">Horas</th><th scope="col">Entregas verificáveis</th><th scope="col">Prioridade</th></tr></thead>
+    <tbody>
+      <tr><td>0–4</td><td>Escolha da solução, confirmação das fontes, wireframes, arquitetura estática</td><td>Essencial</td></tr>
+      <tr><td>4–12</td><td>Pipeline Python (séries + quadros), paleta, primeira regra de sonificação testada</td><td>Essencial</td></tr>
+      <tr><td>12–24</td><td>Interface, motor Web Audio, tocar/pausar/reiniciar, sincronização quadro-som</td><td>Essencial</td></tr>
+      <tr><td>24–34</td><td>Teclado, ARIA, voz, descrições, tabelas, alto contraste</td><td>Essencial</td></tr>
+      <tr><td>34–42</td><td>Validação mapa × GISTEMP, testes automáticos, testes com usuários</td><td>Importante</td></tr>
+      <tr><td>42–48</td><td>Vídeo, README, pitch, revisão da submissão</td><td>Essencial</td></tr>
+    </tbody>
+  </table>
+  <p><strong>Contingência:</strong> se as fontes externas falharem, o site usa as cópias versionadas em <code>data/brutos/</code> e os quadros em <code>quadros/</code>; se o navegador bloquear a leitura de pixels, usa as estatísticas pré-calculadas.</p>
+
+  <h3>Riscos</h3>
+  <table class="tabela">
+    <thead><tr><th scope="col">Risco</th><th scope="col">Prob.</th><th scope="col">Impacto</th><th scope="col">Prevenção / plano B</th></tr></thead>
+    <tbody>
+      <tr><td>Indisponibilidade de dados</td><td>Média</td><td>Alto</td><td>Cópia local versionada; pipeline reexecutável</td></tr>
+      <tr><td>Interpretação incorreta de cores</td><td>Média</td><td>Alto</td><td>Paleta lida da legenda; validação com a tabela oficial</td></tr>
+      <tr><td>Sons desconfortáveis</td><td>Média</td><td>Médio</td><td>Limitador, modo suave, volume e Esc</td></tr>
+      <tr><td>Latência do áudio</td><td>Baixa</td><td>Médio</td><td>Agendamento no relógio do Web Audio</td></tr>
+      <tr><td>Incompatibilidade de navegador</td><td>Baixa</td><td>Médio</td><td>Só APIs padrão; sem bibliotecas externas</td></tr>
+      <tr><td>Interface pouco acessível</td><td>Média</td><td>Alto</td><td>Teclado e leitor de tela desde o início</td></tr>
+      <tr><td>Excesso de funcionalidades</td><td>Alta</td><td>Médio</td><td>MVP com uma variável; o resto é opcional</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Métricas propostas (metas, ainda não medidas)</h3>
+  <ul class="lista">
+    <li>≥ 80% dos participantes identificam se a temperatura sobe ou desce só ouvindo.</li>
+    <li>Iniciar a primeira sonificação em menos de 30 s, sem mouse.</li>
+    <li>Parar o áudio em menos de 1 s (tecla Esc).</li>
+    <li>Latência entre quadro e som &lt; 50 ms; carregamento inicial &lt; 3 s em 4G.</li>
+  </ul>
+</section>
+</main>
+
+<footer class="rodape">
+  <p>Dados: NASA GISS (GISTEMP v4), NASA Scientific Visualization Studio (visualização 5603), NOAA GML, NSIDC.
+    Projeto educacional para o NASA Space Apps Challenge 2026; não é um produto oficial da NASA.</p>
+</footer>
+
+<script src="js/dados.js"></script>
+<script src="js/quadros.js"></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
